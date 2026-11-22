@@ -1,0 +1,90 @@
+from datetime import date, datetime
+from decimal import Decimal
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
+
+
+class RegistrationRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+
+class RegistrationResponse(BaseModel):
+    id: int
+    email: EmailStr
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class UserResponse(BaseModel):
+    id: str
+    email: EmailStr
+
+
+class TransactionCreate(BaseModel):
+    # model_config = ConfigDict(strict=True)
+    bank_account_id: int
+    txn_date: date
+    amount: Decimal
+    description: str = Field(min_length=1, max_length=255)
+    reference: str | None = None
+
+
+class BankAccountSummary(BaseModel):
+    id: int
+    name: str
+
+
+class TransactionResponse(BaseModel):
+    id: int
+    txn_date: date
+    description: str
+    amount: Decimal
+    bank_account: BankAccountSummary
+
+    model_config = ConfigDict(
+        from_attributes=True
+    )  # this tells pydantic to read the attributes from the SQLAlchemy model instance and populate the fields of the Pydantic model accordingly.
+
+
+class TransactionListResponse(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    transactions: list[TransactionResponse]
+
+
+class TransactionUpdate(BaseModel):
+    bank_account_id: int
+    txn_date: date
+    amount: Decimal
+    description: str = Field(min_length=1, max_length=255)
+
+class ReservationResponse(BaseModel):
+    id: int
+    checkin: date
+    checkout: date
+    total_paid: Decimal
+    model_config = ConfigDict(from_attributes=True)
+
+class ReconciliationResponse(BaseModel):
+    id: int
+    matched_amount: Decimal
+    transaction: TransactionResponse
+    reservation: ReservationResponse
+    model_config = ConfigDict(from_attributes=True)
+
+class ReconciliationCreateRequest(BaseModel):
+    transaction_id: int
+    reservation_id: int
+    matched_amount: Decimal = Field(gt=0) # gt stands for greater than
+
+class ReconciliationUpdateRequest(BaseModel):
+    matched_amount: Decimal = Field(gt=0)
