@@ -7,6 +7,7 @@ from service.transaction_service import (
     get_client_filtered_transactions,
     update_transaction,
     delete_transaction,
+    get_transaction_service,
 )
 from service.reconciliation_service import (
     create_reconciliation_record,
@@ -32,7 +33,9 @@ def home():
 
 
 # auth
-@app.post("/auth/register", response_model=schemas.RegistrationResponse)
+@app.post(
+    "/auth/register", response_model=schemas.RegistrationResponse, status_code=201
+)
 def registration(data: schemas.RegistrationRequest, db: Session = Depends(get_db)):
     return register_user(db, data)
 
@@ -121,6 +124,19 @@ def delete_transaction_route(
     db: Session = Depends(get_db),
 ):
     return delete_transaction(db, client_id, transaction_id)
+
+
+@app.get(
+    "/clients/{client_id}/transactions/{transaction_id}",
+    response_model=schemas.TransactionResponse,
+)
+def get_transaction_route(
+    client_id: int,
+    transaction_id: int,
+    current_user=Depends(require_client_access),
+    db: Session = Depends(get_db),
+):
+    return get_transaction_service(db, client_id, transaction_id)
 
 
 @app.get(

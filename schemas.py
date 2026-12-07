@@ -39,13 +39,13 @@ class TransactionCreate(BaseModel):
 
 class BankAccountSummary(BaseModel):
     id: int
-    name: str
+    bank_name: str
 
 
 class TransactionResponse(BaseModel):
     id: int
     txn_date: date
-    description: str
+    description: str | None
     amount: Decimal
     bank_account: BankAccountSummary
 
@@ -67,12 +67,14 @@ class TransactionUpdate(BaseModel):
     amount: Decimal
     description: str = Field(min_length=1, max_length=255)
 
+
 class ReservationResponse(BaseModel):
     id: int
     checkin: date
     checkout: date
     total_paid: Decimal
     model_config = ConfigDict(from_attributes=True)
+
 
 class ReconciliationResponse(BaseModel):
     id: int
@@ -81,10 +83,12 @@ class ReconciliationResponse(BaseModel):
     reservation: ReservationResponse
     model_config = ConfigDict(from_attributes=True)
 
+
 class ReconciliationCreateRequest(BaseModel):
     transaction_id: int
     reservation_id: int
-    matched_amount: Decimal = Field(gt=0) # gt stands for greater than
+    matched_amount: Decimal = Field(gt=0)  # gt stands for greater than
+
 
 class ReconciliationUpdateRequest(BaseModel):
     matched_amount: Decimal = Field(gt=0)
