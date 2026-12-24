@@ -1,7 +1,13 @@
 import logging
 import repository
 from service.auth_service import login_user, register_user
-from service.client_service import get_client_service
+from service.client_service import (
+    get_client_service,
+    create_client_service,
+    create_bank_account_service,
+    create_property_service,
+    create_reservation_service,
+)
 from service.transaction_service import (
     create_transaction,
     get_client_filtered_transactions,
@@ -60,6 +66,29 @@ def get_client_route(
     return get_client_service(db, client_id)
 
 
+@app.post("/clients", response_model=schemas.ClientResponse, status_code=201)
+def create_client_route(
+    data: schemas.ClientCreateRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return create_client_service(db, current_user.id, data)
+
+
+@app.post(
+    "/clients/{client_id}/bank-accounts",
+    response_model=schemas.BankAccountResponse,
+    status_code=201,
+)
+def create_bank_account_route(
+    client_id: int,
+    data: schemas.BankAccountCreateRequest,
+    current_user=Depends(require_client_access),
+    db: Session = Depends(get_db),
+):
+    return create_bank_account_service(db, client_id, data)
+
+
 @app.get("/clients/{client_id}/properties")
 def get_client_properties_route(
     client_id: int,
@@ -69,6 +98,20 @@ def get_client_properties_route(
     return repository.get_client_properties(db, client_id)
 
 
+@app.post(
+    "/clients/{client_id}/properties",
+    response_model=schemas.PropertyResponse,
+    status_code=201,
+)
+def create_property_route(
+    client_id: int,
+    data: schemas.PropertyCreateRequest,
+    current_user=Depends(require_client_access),
+    db: Session = Depends(get_db),
+):
+    return create_property_service(db, client_id, data)
+
+
 @app.get("/clients/{client_id}/bank-accounts")
 def get_client_bank_accounts_route(
     client_id: int,
@@ -76,6 +119,21 @@ def get_client_bank_accounts_route(
     db: Session = Depends(get_db),
 ):
     return repository.get_client_bank_accounts(db, client_id)
+
+
+@app.post(
+    "/clients/{client_id}/properties/{property_id}/reservations",
+    response_model=schemas.ReservationResponse,
+    status_code=201,
+)
+def create_reservation_route(
+    client_id: int,
+    property_id: int,
+    data: schemas.ReservationCreateRequest,
+    current_user=Depends(require_client_access),
+    db: Session = Depends(get_db),
+):
+    return create_reservation_service(db, client_id, property_id, data)
 
 
 @app.get("/clients/{client_id}/reservations")

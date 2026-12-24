@@ -44,3 +44,7 @@ class ReconciliationRecordNotFoundError(Exception):
 
 class TransactionHasReconciliationRecordsError(Exception):
     pass
+
+
+class PropertyNotFoundError(Exception):
+    pass

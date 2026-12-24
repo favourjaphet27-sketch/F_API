@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from dotenv import load_dotenv
 
-from sqlalchemy import Date, ForeignKey, Numeric, Text, Integer, DateTime, Boolean
+from sqlalchemy import Date, ForeignKey, Numeric, Text, Integer, DateTime, Boolean, text
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
@@ -82,7 +82,7 @@ class Client(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime | None] = mapped_column(
-        DateTime, server_default="now()"
+        DateTime, server_default=text("now()")
     )
     user_clients: Mapped[list["UserClient"]] = relationship(
         "UserClient", back_populates="client"

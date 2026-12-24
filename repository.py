@@ -152,6 +152,13 @@ def get_client_properties(db, client_id):
     return properties
 
 
+def get_property(db, client_id, property_id):
+    statement = select(Property).where(
+        Property.id == property_id, Property.client_id == client_id
+    )
+    return db.execute(statement).scalar_one_or_none()
+
+
 def get_client_bank_accounts(db, client_id):
     statement = select(BankAccount).where(BankAccount.client_id == client_id)
     result = db.execute(statement)

@@ -53,3 +53,7 @@ def register_exception_handlers(app):
     @app.exception_handler(exceptions.TransactionHasReconciliationRecordsError)
     def handle_transaction_has_reconciliation_record(request, exc):
         return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    @app.exception_handler(exceptions.PropertyNotFoundError)
+    def handle_property_not_found_error(request, exc):
+        return JSONResponse(status_code=404, content={"detail": str(exc)})

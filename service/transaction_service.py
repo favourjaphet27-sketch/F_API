@@ -82,6 +82,13 @@ def update_transaction(db, client_id, transaction_id, transaction_data):
     bank_account = get_bank_account(db, client_id, transaction_data.bank_account_id)
     if bank_account is None:
         raise BankAccountNotFoundError("Bank account not found")
+    amount_changed = transaction_data.amount != transaction.amount
+    account_changed = transaction_data.bank_account_id != transaction.bank_account_id
+
+    if transaction.reconciliation_records and (amount_changed or account_changed):
+        raise TransactionHasReconciliationRecordsError(
+            "Cannot change the amount or bank account of a matched transaction"
+        )
     try:
         transaction.bank_account_id = transaction_data.bank_account_id
         transaction.txn_date = transaction_data.txn_date

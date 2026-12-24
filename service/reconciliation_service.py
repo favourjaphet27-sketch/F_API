@@ -81,12 +81,14 @@ def create_reconciliation_record(db, client_id, data, background_tasks):
         db.commit()
         db.refresh(reconciliation_record)
         if is_split or is_partial:
+            reason = "Transaction is a split or partial match"
             background_tasks.add_task(
                 log_review_needed,
                 reconciliation_record.id,
                 data.transaction_id,
                 data.reservation_id,
                 data.matched_amount,
+                reason,
             )
         return reconciliation_record
     except Exception:
